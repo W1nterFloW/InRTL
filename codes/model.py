@@ -70,13 +70,7 @@ class Model(torch.nn.Module):
             aggr=aggr,
             num_layers=gnn_layers,
         )
-        # if task_type == TaskType.REGRESSION:
-        #     self.head = torch.nn.Sequential(
-        #         torch.nn.Linear(channels, out_channels),
-        #         torch.nn.GELU(),
-        #         torch.nn.Linear(out_channels, out_channels),
-        #     )
-        # else:
+
         self.head = MLP(
             channels,
             out_channels=out_channels,
@@ -90,7 +84,6 @@ class Model(torch.nn.Module):
             }
         )
 
-        
         self.attns = torch.nn.ModuleList([
             LinearAttentionEncoder(
                 channels, 
@@ -111,11 +104,6 @@ class Model(torch.nn.Module):
         for attn in self.attns:
             attn.reset_parameters()
         self.gnn.reset_parameters()
-        # if isinstance(self.head, torch.nn.Sequential):
-        #     for layer in self.head:
-        #         if hasattr(layer, 'reset_parameters'):
-        #             layer.reset_parameters()
-        # else:
         self.head.reset_parameters()
         for embedding in self.embedding_dict.values():
             torch.nn.init.normal_(embedding.weight, std=0.1)
@@ -145,7 +133,6 @@ class Model(torch.nn.Module):
             x_dict,
             batch.edge_index_dict,
         )
-        # return self.head(x_dict2[entity_table][: seed_time.size(0)])
         
         x_dict3 = {}
         for i, (name, x) in enumerate(x_dict.items()):

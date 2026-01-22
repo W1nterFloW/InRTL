@@ -26,17 +26,9 @@ from relbench.modeling.utils import get_stype_proposal
 from relbench.tasks import get_task
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--dataset", type=str, default="rel-event")
-parser.add_argument("--task", type=str, default="user-attendance")
+parser.add_argument("--dataset", type=str, default="rel-f1")
+parser.add_argument("--task", type=str, default="driver-dnf")
 parser.add_argument("--lr", type=float, default=0.005)
-
-parser.add_argument("--epochs", type=int, default=12)
-parser.add_argument("--batch_size", type=int, default=512)
-parser.add_argument("--channels", type=int, default=128)
-parser.add_argument("--aggr", type=str, default="sum")
-parser.add_argument("--gnn_layers", type=int, default=2)
-parser.add_argument("--attn_layers", type=int, default=1)
-parser.add_argument("--num_neighbors", type=int, default=128)
 
 parser.add_argument("--temporal_strategy", type=str, default="uniform")
 parser.add_argument("--max_steps_per_epoch", type=int, default=2000)
@@ -236,15 +228,8 @@ for val_metric, epoch, model_state in top_models:
         best_test_metric = test_metrics[tune_metric]
         best_state_dict = model_state
 
-
 model.load_state_dict(best_state_dict)
-# val_pred = test(loader_dict["val"])
-# val_metrics = task.evaluate(val_pred, task.get_table("val"))
-# print(f"Best Val metrics: {val_metrics}")
 
 test_pred = test(loader_dict["test"])
 test_metrics = task.evaluate(test_pred)
 print(f"Best test metrics: {test_metrics}")
-
-# with open("./outputs/metrics.log", "a") as f:
-#     f.write(f"Best test metrics: {test_metrics}\n")
